@@ -2,6 +2,8 @@
 
 **An app for learning the tenor guitar (or banjo) fretboard.**
 
+**Open it: [drmarsden.github.io/Tenor-Guitar-Maps](https://drmarsden.github.io/Tenor-Guitar-Maps/)**
+
 Tenor Fretboard Maps draws the neck of a four-string tenor guitar tuned C G D A and puts names on what a player's hands already know. Fret a shape on the drawn neck and the page names it: the chord, its inversion, and what it does in the chosen key. Or start from the key and see every chord shape, every double stop on a pair of strings, and every scale position laid out on the neck. A drill tab tests note names, intervals, scale degrees and chords.
 
 It is one self-contained HTML file. Nothing needs to be installed or run, and it works in any current desktop or tablet browser.
@@ -12,7 +14,7 @@ Built by Steve Marsden (Stephen F. Austin State University) with Claude, for a p
 
 ## Running it
 
-Open `index.html` in a browser. To host it, place the file on any static web host, or turn on GitHub Pages for this repository (Settings → Pages → deploy from the `main` branch).
+Use the live copy at [drmarsden.github.io/Tenor-Guitar-Maps](https://drmarsden.github.io/Tenor-Guitar-Maps/), or open `index.html` in a browser. To host it elsewhere, place the file on any static web host, or turn on GitHub Pages for this repository (Settings → Pages → deploy from the `main` branch).
 
 The page loads two typefaces from Google Fonts. Without a network connection it still works, with system fonts.
 
