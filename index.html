@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tenor Fretboard Maps</title>
-<meta name="claude:search" content="An interactive fretboard trainer for a four-string tenor guitar tuned in fifths, C G D A. Tap the drawn neck to hear notes and have the chord, double stop or interval you are fretting named; see every chord shape in a key, double stops by string pair, scales by position, and run note, interval, degree and chord drills. A chord chart, fretboard map and ear trainer in one, a sibling of a hammered dulcimer chord map.">
+<meta name="claude:search" content="An interactive fretboard trainer for a four-string tenor guitar tuned in fifths, C G D A. Tap the drawn neck to hear notes and have the chord, double stop or interval you are fretting named; see every chord shape in a key, double stops by string pair, scales by position, step through a pasted ABC tune with every note named against its chord, double stops under the beats and copyable tab, and run note, interval, degree and chord drills. A chord chart, fretboard map and ear trainer in one, a sibling of a hammered dulcimer chord map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
@@ -48,16 +48,18 @@ h1{font:700 clamp(30px,4vw,44px)/1.05 var(--display);margin:0;text-wrap:balance}
 .seg button:first-child{border-radius:7px 0 0 7px;margin-left:0}
 .seg button:last-child{border-radius:0 7px 7px 0}
 #tonics button{min-width:46px;padding:8px 6px}
+.keyoff #tonics,.keyoff #modes{opacity:.45;pointer-events:none}
 </style>
 <header>
   <h1>Tenor Fretboard Maps</h1>
   <p class="sub">Tenor guitar in fifths, C G D A. Fret something on the neck to have it named, or pick a key and see its chords, double stops and scales laid out.</p>
 </header>
 <div class="bar">
-  <div class="grp"><span class="lab">Key</span>
+  <div class="grp" id="keygrp"><span class="lab">Key</span>
     <div class="seg" id="modes"><button data-mode="0">Major</button><button data-mode="1">Minor</button></div>
   </div>
   <div class="btns" id="tonics" role="group" aria-label="Key tonic"></div>
+  <span class="lab" id="keynote" hidden>Set by the tune</span>
   <div class="grp"><span class="lab">Dots show</span>
     <div class="seg"><button data-set="labels" data-v="names">Note names</button><button data-set="labels" data-v="nums">Numbers</button></div>
   </div>
@@ -86,6 +88,8 @@ h1{font:700 clamp(30px,4vw,44px)/1.05 var(--display);margin:0;text-wrap:balance}
 #neck .lk{stroke-width:7;stroke-linecap:round;opacity:.85}
 #neck .lk.l3{stroke:#5d9bd0}#neck .lk.l6{stroke:#4fb3a3}#neck .lk.l5{stroke:#e0b14e}#neck .lk.l8{stroke:#d9d2c4}#neck .lk.l7{stroke:#a98bd6}#neck .lk.lq{stroke:#f4efe2}
 #neck .pill rect{fill:#141816;opacity:.88}#neck .pill text{fill:#fff;font:700 12.5px var(--body);text-anchor:middle;dominant-baseline:central}
+#neck .gh{fill:none;stroke-width:3.5;stroke-dasharray:6 4}
+#neck .gh.r{stroke:#ec8577}#neck .gh.t{stroke:#7fb5e3}#neck .gh.f{stroke:#efc469}#neck .gh.s{stroke:#b89be0}#neck .gh.x{stroke:#69c9b8}
 #neck .mute{fill:#efe6d2;font:700 20px var(--body);text-anchor:middle;dominant-baseline:central}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:15px;padding:6px 2px 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -157,12 +161,24 @@ input[type=range]{width:100%;max-width:560px;height:44px;accent-color:var(--r)}
 .ans button.good{background:var(--ok);border-color:var(--ok);color:#fff}
 .ans button.bad{background:var(--r);border-color:var(--r);color:#fff}
 .score{color:var(--muted);font-variant-numeric:tabular-nums}
+.tstrip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scroll-behavior:smooth}
+.tb{flex:none;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:4px 6px 6px}
+.tbh{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--muted);padding:0 2px 2px}
+.tbh b{color:var(--ink);font-size:15px}
+.tbn{display:flex;gap:2px}
+.nt{min-width:36px;min-height:44px;padding:4px 4px 2px;border:0;border-bottom:4px solid var(--line);border-radius:5px 5px 2px 2px;background:none;font-size:15.5px}
+.nt.r{border-bottom-color:var(--r)}.nt.t{border-bottom-color:var(--t)}.nt.f{border-bottom-color:var(--f)}.nt.s{border-bottom-color:var(--s)}.nt.x{border-bottom-color:var(--x)}
+.nt.cur{background:var(--on);color:var(--on-ink)}
+textarea{width:100%;min-height:170px;font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--btn);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px}
+#tnTab{overflow-x:auto;font:14px/1.35 ui-monospace,Menlo,Consolas,monospace;background:var(--btn);border:1px solid var(--line);border-radius:7px;padding:10px;margin:8px 0 0;white-space:pre}
+#tnPaste summary{font:700 19px var(--display);cursor:pointer;min-height:44px;display:flex;align-items:center}
 </style>
 <nav class="tabs" role="tablist" aria-label="Modes">
   <button role="tab" data-t="name-it">Name it</button>
   <button role="tab" data-t="chords">Chords</button>
   <button role="tab" data-t="double-stops">Double stops</button>
   <button role="tab" data-t="scales">Scales</button>
+  <button role="tab" data-t="tune">Tune</button>
   <button role="tab" data-t="drill">Drill</button>
 </nav>
 
@@ -210,6 +226,27 @@ input[type=range]{width:100%;max-width:560px;height:44px;accent-color:var(--r)}
     <input type="range" id="scPos" min="-1" max="15" step="1">
   </div>
   <div id="scInfo" class="grid2"></div>
+</section>
+
+<section class="panel" data-p="tune" hidden>
+  <p class="hint">Step through a tune note by note with the buttons under the neck, or tap any note in the bars below. Each note is colored by its place in the chord under it, gray when it isn't in the chord, and labeled with its name or its scale degree. Chord symbols in the ABC are used when there are any; otherwise the page suggests a chord for each half bar. Positions are one reading: the page keeps hand shifts small and string crossings few.</p>
+  <div class="row" id="tnHead"></div>
+  <div class="btns">
+    <button data-tog="tHarm">Double stops on the beats</button>
+    <button data-tog="tShape">Nearest chord shape</button>
+  </div>
+  <div class="row"><label class="lab" for="tnTempo">Tempo: <span id="tnTempoOut"></span></label><input type="range" id="tnTempo" min="40" max="220" step="2"></div>
+  <div class="tstrip" id="tnBars" aria-label="Bars of the tune"></div>
+  <details class="card" id="tnPaste"><summary>Paste a tune in ABC</summary>
+    <p class="hint" style="margin-top:8px">From The Session or anywhere else that gives ABC. A paste with several tunes, each starting with X:, gives a list to choose from. Pasting replaces the tune you have now.</p>
+    <textarea id="tnAbc" spellcheck="false" aria-label="ABC notation"></textarea>
+    <div class="btns" style="margin-top:8px"><button class="play" data-act="tnLoad">Load this tune</button></div>
+  </details>
+  <div class="card"><h3>Tab</h3>
+    <p class="hint">The same placement as on the neck, four bars to a line, with the repeats written out.</p>
+    <div class="btns"><button data-act="tnCopy">Copy the tab</button><span id="tnCopied" class="lab" style="align-self:center"></span></div>
+    <pre id="tnTab"></pre>
+  </div>
 </section>
 
 <section class="panel" data-p="drill" hidden>
@@ -456,22 +493,293 @@ function scaleNotes(tonic,sc){
   return sc.st.map((s,i)=>{const d=deg[i],L=(tonic.L+d-1)%7,pc=mod(tonic.pc+s),a=s-MAJ[d-1];
     return{pc,L,d,lab:acc(a)+d,fn:a&&d===5&&sc.id==='blues'?'x':degFn(d)}});
 }
+
+/* ===== ABC reader, adapted from Dulcimer Chord Maps. It keeps each note's letter, so spelling follows the ABC. ===== */
+const ALET={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const MODE_DEG={'':0,maj:0,ion:0,m:5,min:5,aeo:5,mix:4,dor:1,phr:2,lyd:3,loc:6};
+const MODE_NAME=['major','Dorian','Phrygian','Lydian','Mixolydian','minor','Locrian'];
+function keyInfo(v){
+  v=(v||'').trim();
+  const t=v.match(/^([A-Ga-g])([#b]?)\s*([A-Za-z]*)/);
+  if(!t)return{acc:{},major:0,majorL:0,tonic:0,tonicL:0,deg:0,mode:'major',flat:false};
+  const U=t[1].toUpperCase(),tonicL=LET.indexOf(U),tonic=mod(ALET[U]+(t[2]==='#'?1:t[2]==='b'?-1:0));
+  const md=(t[3]||'').toLowerCase().slice(0,3),deg=md in MODE_DEG?MODE_DEG[md]:0;
+  const major=mod(tonic-MAJ[deg]),majorL=(tonicL-deg+7)%7,acc={};let flat=false;
+  for(let i=0;i<7;i++){const L=(majorL+i)%7,l=LET[L],a=mod(major+MAJ[i]-ALET[l]+6)-6;if(a)acc[l]=a;if(a<0)flat=true}
+  return{acc,major,majorL,tonic,tonicL,deg,mode:MODE_NAME[deg],flat};
+}
+function abcFrac(v){const q=(v||'').match(/(\d+)\s*\/\s*(\d+)/);return q?[+q[1],+q[2]]:null}
+function abcLen(a,sl,b){const num=a?+a:1;let den=1;if(sl.length)den=b?+b:Math.pow(2,sl.length);return num/den}
+function chordFromSym(txt){
+  const cm=txt.match(/^([A-G])([#b♯♭]?)([^\/]*)(?:\/([A-G])([#b♯♭]?))?/);if(!cm)return null;
+  const sp=(l,a)=>({pc:mod(ALET[l]+(/[#♯]/.test(a)?1:/[b♭]/.test(a)?-1:0)),L:LET.indexOf(l)});
+  const q=(cm[3]||'').trim();
+  const type=/^(maj7|M7|Δ|ma7)/.test(q)?'maj7':/^(m7b5|m7♭5|ø|min7b5|-7b5)/.test(q)?'m7b5':/^(dim7|°7|o7)/.test(q)?'dim7':/^(dim|°|o)/.test(q)?'dim'
+    :/^(aug|\+)/.test(q)?'aug':/^(m9|min9|-9)/.test(q)?'m9':/^(m7|min7|-7)/.test(q)?'m7':/^(m6|min6|-6)/.test(q)?'m6':/^(m|min|-)(?!aj)/.test(q)?'m'
+    :/^7sus/.test(q)?'sus47':/^sus2/.test(q)?'sus2':/^sus/.test(q)?'sus4':/^add9/.test(q)?'add9':/^6/.test(q)?'six':/^9/.test(q)?'dom9':/^(7|11|13)/.test(q)?'dom7':'maj';
+  const r=sp(cm[1],cm[2]);
+  return{pc:r.pc,L:r.L,type,bass:cm[4]?sp(cm[4],cm[5]):null,sym:txt};
+}
+const tChordName=c=>c?nm(c)+CT[c.type].sym+(c.bass&&c.bass.pc!==c.pc?'/'+nm(c.bass):''):'';
+function parseABC(src){
+  const items=[];let title='',L=null,num=4,den=4,K=keyInfo('C'),K0=null,inBody=false,pos=0,pL=0;
+  let bar=1,barHas=false,barAcc={},tuplet=null,tie=false,broken=1,last=null,lastBar=null;
+  const NOTE=/^(\^{1,2}|_{1,2}|=)?([A-Ga-g])([',]*)(\d*)(\/*)(\d*)/;
+  function pitch(ac,letter,marks){
+    const U=letter.toUpperCase();pL=LET.indexOf(U);
+    let midi=60+ALET[U]+(letter===letter.toLowerCase()?12:0);
+    for(const c of marks)midi+=c==="'"?12:-12;
+    const k=U+midi;let a;
+    if(ac){a={'^':1,'^^':2,'_':-1,'__':-2,'=':0}[ac];barAcc[k]=a}
+    else a=k in barAcc?barAcc[k]:(K.acc[U]||0);
+    return midi+a;
+  }
+  function emit(type,midi,d,start,end,nl){
+    if(tuplet){d*=tuplet.f;if(--tuplet.n<=0)tuplet=null}
+    if(broken!==1){d*=broken;broken=1}
+    if(type==='note'&&tie&&last&&last.type==='note'&&last.midi===midi){last.dur+=d;tie=false;
+      if(last.bar!==bar&&lastBar){lastBar.carry=(lastBar.carry||0)+d;barHas=true}
+      return}
+    tie=false;last={type,midi,dur:d,start,end,bar,L:nl};items.push(last);barHas=true;
+  }
+  for(const raw of src.split('\n')){
+    const lineStart=pos;pos+=raw.length+1;
+    const s=raw.replace(/\r$/,'');
+    const fm=s.match(/^([A-Za-z]):\s*(.*)$/);
+    if(fm){const f=fm[1],val=fm[2].replace(/%.*/,'').trim();
+      if(f==='T'&&!title)title=val;
+      else if(f==='L'){const q=abcFrac(val);if(q)L=q[0]/q[1]}
+      else if(f==='M'){const q=abcFrac(val);if(q){num=q[0];den=q[1]}else if(/^C\|/.test(val)){num=2;den=2}else if(/^C/.test(val)){num=4;den=4}}
+      else if(f==='K'){K=keyInfo(val);if(!K0)K0=K;inBody=true;if(L==null)L=num/den<0.75?1/16:1/8}
+      continue}
+    if(!inBody||/^\s*%/.test(s))continue;
+    let i=0;
+    while(i<s.length){
+      const ch=s[i],at=lineStart+i,rest=s.slice(i);
+      if(ch==='%')break;
+      if(' \t\\`y'.includes(ch)){i++;continue}
+      if(ch==='"'){const j=s.indexOf('"',i+1);const txt=s.slice(i+1,j<0?s.length:j).trim();i=j<0?s.length:j+1;
+        if(!/^[\^_<>@]/.test(txt)){const c=chordFromSym(txt);if(c)items.push({type:'chord',ch:c})}
+        continue}
+      if(ch==='!'||ch==='+'){const j=s.indexOf(ch,i+1);i=j<0?s.length:j+1;continue}
+      if(ch==='{'){const j=s.indexOf('}',i+1);i=j<0?s.length:j+1;continue}
+      if('~.HLMOPSTuv'.includes(ch)){i++;continue}
+      if(ch==='-'){tie=true;i++;continue}
+      if(ch==='>'||ch==='<'){let n=0;while(s[i]===ch){n++;i++}const k=[0.5,0.25,0.125][Math.min(n,3)-1];
+        if(last){if(ch==='>'){last.dur*=2-k;broken=k}else{last.dur*=k;broken=2-k}}continue}
+      if(ch==='('){const t=rest.slice(1).match(/^(\d)(?::(\d)?)?(?::(\d)?)?/);
+        if(t){const p=+t[1],q=t[2]?+t[2]:({2:3,3:2,4:3,6:2,8:3}[p]||2);tuplet={f:q/p,n:t[3]?+t[3]:p};i+=1+t[0].length}else i++;continue}
+      if(ch===')'){i++;continue}
+      if(ch==='['&&/\d/.test(s[i+1]||'')){items.push({type:'ending',n:+s[i+1]});i+=2;continue}
+      if(ch==='['&&s[i+1]!=='|'){
+        const im=rest.match(/^\[([A-Za-z]):([^\]]*)\]/);
+        if(im){if(im[1]==='K')K=keyInfo(im[2]);if(im[1]==='L'){const q=abcFrac(im[2]);if(q)L=q[0]/q[1]}i+=im[0].length;continue}
+        const j=s.indexOf(']',i);if(j<0){i++;continue}
+        let best=null;const re=new RegExp(NOTE.source.slice(1),'g');let mm;
+        while((mm=re.exec(s.slice(i+1,j)))){const mi=pitch(mm[1],mm[2],mm[3]);if(!best||mi>best.mi)best={mi,d:abcLen(mm[4],mm[5],mm[6]),L:pL}}
+        const lm=s.slice(j+1).match(/^(\d*)(\/*)(\d*)/);
+        if(best)emit('note',best.mi,best.d*abcLen(lm[1],lm[2],lm[3])*L,at,j+1+lm[0].length,best.L);
+        i=j+1+lm[0].length;continue;
+      }
+      if(ch==='|'||ch===':'||ch===']'||ch==='['){
+        const run=(ch==='['?rest.match(/^\[\|[|:\]]*/):rest.match(/^[|:\]]+/))[0];
+        i+=run.length;
+        if(run===':')continue;
+        if(barHas){bar++;barHas=false}
+        barAcc={};
+        if(run.startsWith(':'))items.push({type:'end'});
+        lastBar={type:'bar',bar};items.push(lastBar);
+        if(run.endsWith(':'))items.push({type:'start'});
+        if(/\d/.test(s[i]||'')){items.push({type:'ending',n:+s[i]});i++;while(/[\d,\-]/.test(s[i]||''))i++}
+        continue;
+      }
+      const nn=rest.match(NOTE);
+      if(nn){const mi=pitch(nn[1],nn[2],nn[3]);emit('note',mi,abcLen(nn[4],nn[5],nn[6])*L,at,at+nn[0].length,pL);i+=nn[0].length;continue}
+      const rm=rest.match(/^[zx](\d*)(\/*)(\d*)/);
+      if(rm){emit('rest',null,abcLen(rm[1],rm[2],rm[3])*L,at,at+rm[0].length,0);i+=rm[0].length;continue}
+      const Zm=rest.match(/^Z\d*/);if(Zm){i+=Zm[0].length;continue}
+      i++;
+    }
+  }
+  const meter=num/den,compound=den===8&&num%3===0&&num>3,beat=compound?3/8:1/den;
+  const seg=(num===4&&den===4)||(num===2&&den===2)||(num===12)?meter/2:meter;
+  const first=items.filter(t=>(t.type==='note'||t.type==='rest')&&t.bar===1).reduce((a,t)=>a+t.dur,0);
+  const pickup=first>0&&first<meter-1e-6?meter-first:0;
+  return{title,K:K0||K,items,pickup,meter,num,den,beat,compound,seg};
+}
+function expandABC(P){
+  const items=P.items,out=[];let i=0,repStart=0,pass=1,guard=0,barTime=0,inFirst=true,occ=0,occHas=false,pend=null;
+  const newBar=()=>{barTime=0;if(occHas){occ++;occHas=false}};
+  while(i<items.length&&guard++<50000){
+    const it=items[i];
+    if(it.type==='start'){repStart=i+1;pass=1;i++;continue}
+    if(it.type==='end'){if(pass===1){pass=2;i=repStart;newBar();inFirst=true;continue}pass=1;i++;repStart=i;continue}
+    if(it.type==='ending'){
+      if(pass===2&&it.n===1){let j=i+1;while(j<items.length&&items[j].type!=='ending')j++;i=j;newBar();continue}
+      if(it.n>=2){pass=1;repStart=i+1}
+      i++;continue}
+    if(it.type==='bar'){newBar();barTime=it.carry||0;inFirst=it.bar===1;i++;continue}
+    if(it.type==='chord'){pend=it.ch;i++;continue}
+    if(it.type==='note'||it.type==='rest'){
+      const bt=barTime+(it.bar===1&&inFirst?P.pickup:0);
+      const o=Object.assign({},it,{barTime:bt,occ});if(pend){o.chord=pend;pend=null}
+      out.push(o);barTime+=it.dur;occHas=true;i++;continue}
+    i++;
+  }
+  let t=0;for(const o of out){o.t=t;t+=o.dur}
+  const mk=out.filter(o=>o.chord).map(o=>({t:o.t,ch:o.chord}));
+  const oc=[];
+  for(const o of out){let e=oc[o.occ];if(!e)e=oc[o.occ]={idx:o.occ,start:o.t-o.barTime,first:o.t,end:o.t+o.dur,bar:o.bar};e.end=Math.max(e.end,o.t+o.dur)}
+  const st=[];
+  for(const o of out){if(o.type==='rest'){if(st.length)st[st.length-1].wait+=o.dur;continue}st.push(Object.assign(o,{wait:o.dur}))}
+  return{steps:st,marks:mk,occs:oc.filter(Boolean)};
+}
+function splitTunes(txt){
+  const parts=(txt||'').split(/(?=^\s*X:)/m).map(t=>t.trim()).filter(t=>/^\s*K:/m.test(t));
+  return parts.map(p=>({abc:p,title:(p.match(/^\s*T:\s*(.*)$/m)||[])[1]||'Untitled tune'}));
+}
+function suggestChords(P,steps,occs){
+  const K=P.K,types=['maj','m','m','maj','maj','m'],tri=types.map((ty,d)=>({pc:mod(K.major+MAJ[d]),L:(K.majorL+d)%7,type:ty}));
+  const segs=[];let prev=null;
+  for(const o of occs){
+    for(let s0=o.start;s0<o.end-1e-9;s0+=P.seg){
+      const s1=s0+P.seg,lo=Math.max(s0,o.first);if(s1<=lo+1e-9)continue;
+      const ns=steps.filter(s=>s.t<s1-1e-9&&s.t+s.dur>lo+1e-9);if(!ns.length)continue;
+      let best=null;
+      for(const c of tri){const iv=c.type==='m'?[0,3,7]:[0,4,7];let v=0,tot=0;
+        for(const s of ns){const ov=Math.min(s.t+s.dur,s1)-Math.max(s.t,lo),q=s.barTime/P.beat,w=ov*(Math.abs(q-Math.round(q))<1e-6?1.6:1);
+          tot+=w;v+=iv.includes(mod(s.midi-c.pc))?w:-0.4*w}
+        v+=tot*((c.pc===K.tonic?0.3:0)+((c.pc===mod(K.tonic+7)||c.pc===mod(K.tonic+5))?0.2:0)+(prev&&prev.pc===c.pc&&prev.type===c.type?0.08:0));
+        if(!best||v>best.v)best={c,v}}
+      segs.push({t0:lo,t1:Math.min(s1,o.end),ch:{...best.c,suggested:true}});prev=best.c;
+    }
+  }
+  return segs;
+}
+function chordAtT(marks,segs,t){
+  let c=null;
+  if(marks.length){for(const m of marks){if(m.t<=t+1e-9)c=m.ch;else break}return c}
+  for(const g of segs){if(g.t0<=t+1e-9)c=g.ch;else break}return c;
+}
+/* Where each note goes: a Viterbi search over string, fret and hand position (index-finger fret).
+   Costs: leaving the hand's box (a one-fret stretch either way is allowed at a price), moving the hand,
+   crossing strings, the same finger hopping strings, and a slight pull toward low positions. */
+function placeTune(steps,N,reach){
+  const PM=Math.max(1,N-reach+1),INF=1e9;
+  const C=steps.map(st=>{const c=[];for(let s=0;s<4;s++){const f=st.midi-TUNE[s];if(f>=0&&f<=N)c.push({s,f})}return c});
+  const local=(c,p)=>c.f===0?0.05:(c.f>=p&&c.f<=p+reach-1)?0:(c.f===p+reach||c.f===p-1)?0.9:INF;
+  let prev=null,lastI=-1;const back=[];
+  for(let i=0;i<steps.length;i++){
+    const ci=C[i];if(!ci.length){back.push(null);continue}
+    const cur=new Float64Array(ci.length*PM).fill(INF),bk=new Int32Array(ci.length*PM).fill(-1);
+    for(let a=0;a<ci.length;a++)for(let p=1;p<=PM;p++){
+      const lc=local(ci[a],p);if(lc>=INF)continue;
+      const base=lc+0.03*p,idx=a*PM+p-1;
+      if(!prev){cur[idx]=base;continue}
+      const pc=C[lastI];let best=INF,bi=-1;
+      for(let b=0;b<pc.length;b++)for(let q=1;q<=PM;q++){const pv=prev[b*PM+q-1];if(pv>=INF)continue;
+        let t=pv+(q===p?0:1.6+0.3*Math.abs(q-p))+0.12*Math.abs(pc[b].s-ci[a].s);
+        if(q===p&&pc[b].f>0&&ci[a].f>0&&pc[b].s!==ci[a].s&&pc[b].f===ci[a].f)t+=0.25;
+        if(t<best){best=t;bi=b*PM+q-1}}
+      cur[idx]=best+base;bk[idx]=bi;
+    }
+    back.push(bk);prev=cur;lastI=i;
+  }
+  const out=steps.map(()=>null);if(!prev)return out;
+  let bi=0,bv=INF;prev.forEach((v,j)=>{if(v<bv){bv=v;bi=j}});
+  for(let i=steps.length-1;i>=0&&bi>=0;i--){if(!back[i])continue;const a=Math.floor(bi/PM),p=bi%PM+1;out[i]={...C[i][a],p};bi=back[i][bi]}
+  return out;
+}
+function nctKind(steps,i){
+  const a=steps[i-1],b=steps[i],c=steps[i+1];if(!a||!c)return'other';
+  const d1=b.midi-a.midi,d2=c.midi-b.midi,st=x=>Math.abs(x)>=1&&Math.abs(x)<=2;
+  if(st(d1)&&st(d2)){if(Math.sign(d1)===Math.sign(d2))return'passing';if(a.midi===c.midi)return'neighbor'}
+  return'other';
+}
+/* A double stop under a melody note that is a chord tone: a chord tone on the next string down, inside the hand
+   (or open), preferring a 3rd or 6th below, then a 4th or 5th, then an octave. */
+function harmonyFor(st,pl,ch,N,reach){
+  if(!pl||pl.s===0||!ch)return null;
+  const tones=new Map(chordTones(ch).map(t=>[t.pc,t]));if(!tones.has(mod(st.midi)))return null;
+  const lo=pl.s-1,p=pl.p;let best=null;
+  for(let f=0;f<=N;f++){
+    if(f>0&&(f<p-1||f>p+reach))continue;
+    const m=TUNE[lo]+f,iv=st.midi-m;if(iv<=0)continue;
+    const t=tones.get(mod(m));if(!t)continue;
+    const r=iv%12;let sc=[3,4,8,9].includes(r)?0:[5,7].includes(r)?1:r===0?1.6:99;if(sc>=99)continue;
+    if(f>0&&(f<p||f>p+reach-1))sc+=0.6;
+    if(!best||sc<best.sc)best={s:lo,f,m,t,sc};
+  }
+  return best;
+}
+function nearShape(V,pl){
+  let best=null;
+  for(const v of V){let sc=Math.abs(v.lo-(pl?pl.p:1))+v.score*0.3;if(pl&&v.fs[pl.s]===pl.f)sc-=1.5;if(!best||sc<best.sc)best={v,sc}}
+  return best&&best.v;
+}
+function tabText(steps,pl,chords){
+  const bars=[];let cur=null;
+  steps.forEach((st,i)=>{if(!cur||cur.occ!==st.occ){cur={occ:st.occ,cols:[]};bars.push(cur)}
+    const p=pl[i];cur.cols.push({s:p?p.s:-1,t:p?String(p.f):'?',c:tChordName(chords[i])})});
+  const out=[];let lastC='';
+  for(let b=0;b<bars.length;b+=4){
+    const rows=[3,2,1,0].map(s=>SN[s]+'|'),chl=[];let x=2;
+    for(const bar of bars.slice(b,b+4)){
+      for(let r=0;r<4;r++)rows[r]+='-';x++;
+      for(const col of bar.cols){const w=col.t.length;
+        if(col.c&&col.c!==lastC){chl.push([x,col.c]);lastC=col.c}
+        [3,2,1,0].forEach((s,r)=>rows[r]+=(col.s===s?col.t:'-'.repeat(w))+'-');x+=w+1}
+      for(let r=0;r<4;r++)rows[r]+='|';x++;
+    }
+    let cl='';for(const[px,name]of chl){cl=cl.length>=px?cl+' ':cl.padEnd(px);cl+=name}
+    out.push(cl.trimEnd(),...rows,'');
+  }
+  return out.join('\n').trimEnd();
+}
+function loadTuneData(txt,idx,N,reach,oct=99){
+  const parts=splitTunes(txt);
+  if(!parts.length)return{parts,err:'No tune found. ABC needs a K: line before the music.'};
+  const i=Math.max(0,Math.min(idx,parts.length-1)),P=parseABC(parts[i].abc),E=expandABC(P),steps=E.steps;
+  if(!steps.length)return{parts,idx:i,P,err:'No notes found. Check that the tune has a K: line before the music.'};
+  /* Guitar-family music is written an octave above where it sounds, so by default a tune is read an octave
+     down when it fits; otherwise the octave that fits the most notes. oct other than 99 forces a shift. */
+  const hi=TUNE[3]+N,fit=sh=>steps.filter(s=>s.midi+sh>=TUNE[0]&&s.midi+sh<=hi).length;
+  let shift=-12;if(oct!==99)shift=oct;else for(const sh of [0,-24,12,24])if(fit(sh)>fit(shift))shift=sh;
+  steps.forEach(s=>s.midi+=shift);
+  const segs=E.marks.length?[]:suggestChords(P,steps,E.occs),chords=steps.map(s=>chordAtT(E.marks,segs,s.t));
+  const pl=placeTune(steps,N,reach),K=P.K,tk={pc:K.tonic,L:K.tonicL,minor:[1,2,5,6].includes(K.deg)};
+  const beatOn=steps.map(s=>{const q=s.barTime/P.beat;return Math.abs(q-Math.round(q))<1e-6});
+  const harm=steps.map((s,j)=>beatOn[j]?harmonyFor(s,pl[j],chords[j],N,reach):null);
+  return{parts,idx:i,P,steps,occs:E.occs,chords,pl,tk,beatOn,harm,shift,auto:oct===99,suggested:!E.marks.length,
+    title:P.title||'Untitled tune',keyName:nm({pc:K.tonic,L:K.tonicL})+' '+K.mode,outOfRange:pl.filter(x=>!x).length};
+}
 </script>
 
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* ---------- state ---------- */
+const SAMPLE_ABC=`X: 1
+T: Off To California
+R: hornpipe
+M: 4/4
+L: 1/8
+K: Gmaj
+|:GFGB AGED|GBdg e2df|gfgd edBG|ABAG E2DE|
+G2GB AGED|GBdg e2df|gfgd edBG|ABAF G4:|
+|:gfeg fedf|edef edBd|gfgd edBG|ABAG EDEF|
+GFGB AGED|GBdg e2df|gfgd edBG|ABAF G4:|`;
 const DEF={tab:'name-it',kpc:0,minor:false,labels:'names',frets:19,highTop:true,reach:4,allNames:false,sound:true,
   ch:{pc:0,L:0,type:'maj'},sev:false,bassOnly:false,three:false,vi:-1,pick:[0,0,2,3],
-  ds:'chord',pair:1,dsIv:'6',dsSel:-1,scale:'ionian',pos:-1,drType:'name',drRange:7};
+  ds:'chord',pair:1,dsIv:'6',dsSel:-1,scale:'ionian',pos:-1,drType:'name',drRange:7,
+  abc:SAMPLE_ABC,tuneIdx:0,tStep:0,tempo:96,tHarm:true,tShape:false,tOct:99};
 let S={...DEF};
 try{const o=JSON.parse(localStorage.getItem('tenorMaps1')||'{}');for(const k in DEF)if(k in o&&typeof o[k]===typeof DEF[k])S[k]=o[k]}catch(e){}
 S.frets=Math.min(24,Math.max(12,S.frets|0));if(![4,5].includes(S.reach))S.reach=4;
 if(!Array.isArray(S.pick)||S.pick.length!==4)S.pick=[...DEF.pick];
 const save=()=>{try{localStorage.setItem('tenorMaps1',JSON.stringify(S))}catch(e){}};
 const K=()=>keyOf(S.kpc,S.minor);
-const TABS=['name-it','chords','double-stops','scales','drill'];
+const TABS=['name-it','chords','double-stops','scales','tune','drill'];
 if(TABS.includes(location.hash.slice(1)))S.tab=location.hash.slice(1);
 const sameCh=(a,b)=>a.pc===b.pc&&a.type===b.type;
 
@@ -499,14 +807,16 @@ function pluck(m){
   for(let i=0;i<len;i++)d[i]*=g*(i>len-fade?(len-i)/fade:1);
   return BUF[m]={b,rate:f/f0};
 }
-function play(m,t=0,v=1){
+let TSRC=[],tnPlaying=false;
+function play(m,t=0,v=1,track=false){
   if(!S.sound)return;const c=ctx();if(!c)return;
   try{const{b,rate}=pluck(m),src=c.createBufferSource(),g=c.createGain();
-    src.buffer=b;src.playbackRate.value=rate;g.gain.value=0.85*v;src.connect(g);g.connect(OUT);src.start(c.currentTime+0.02+t)}catch(e){}
+    src.buffer=b;src.playbackRate.value=rate;g.gain.value=0.85*v;src.connect(g);g.connect(OUT);src.start(c.currentTime+0.02+t);
+    if(track)TSRC.push(src)}catch(e){}
 }
 const strum=(ms,gap=0.035)=>[...ms].sort((a,b)=>a-b).forEach((m,i)=>play(m,i*gap,0.8));
 let timers=[],HOT=null;
-function stopSeq(){timers.forEach(clearTimeout);timers=[];HOT=null}
+function stopSeq(){timers.forEach(clearTimeout);timers=[];HOT=null;TSRC.forEach(x=>{try{x.stop()}catch(e){}});TSRC=[];tnPlaying=false}
 function runSeq(steps,dt){ // steps: [{ms:[midi], hot:Set of "s,f"}]
   stopSeq();ctx();
   steps.forEach((st,i)=>timers.push(setTimeout(()=>{st.ms.forEach((m,j)=>play(m,j*0.012,0.85));HOT=st.hot;draw()},i*dt*1000)));
@@ -542,6 +852,7 @@ function renderNeck(M){
   if(S.allNames&&S.tab!=='drill')for(let s=0;s<4;s++)for(let f=0;f<=N;f++)if(!taken.has(s+','+f))h+=`<text class="faint" x="${nx(g,f)}" y="${g.y(s)}">${nm(spellIn(k,TUNE[s]+f))}</text>`;
   for(const L of M.links||[]){const xa=nx(g,L.f1),ya=g.y(L.s1),xb=nx(g,L.f2),yb=g.y(L.s2);
     h+=`<line class="lk l${L.cls}${L.dim?' dim':''}" x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}"/>`}
+  for(const gm of M.ghosts||[])h+=`<circle class="gh ${gm.fn}" cx="${nx(g,gm.f)}" cy="${g.y(gm.s)}" r="21"/>`;
   for(const m of M.marks||[]){const hot=HOT&&HOT.has(m.s+','+m.f),t=lab(m)||'';
     const cls=`d ${m.fn}${m.ring||hot?' ring':''}${m.dim&&!hot?' dim':''}`;
     h+=`<g class="${cls}"><circle cx="${nx(g,m.f)}" cy="${g.y(m.s)}" r="${hot?19:17}"/><text class="${t.length>2?'sm':''}" x="${nx(g,m.f)}" y="${g.y(m.s)}">${t}</text></g>`}
@@ -802,6 +1113,90 @@ function viewDrill(){
   return{marks,links,mutes:t==='chord'?q.v.fs.map((f,i)=>f<0?i:-1).filter(i=>i>=0):[]};
 }
 
+/* ---------- Tune ---------- */
+let TN=null,TNkey='',TNstrip='',VCT={};
+function hashStr(x){let h=0;for(let i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))|0;return h}
+function ensureTune(){
+  const key=[hashStr(S.abc),S.abc.length,S.tuneIdx,S.frets,S.reach,S.tOct].join();
+  if(key!==TNkey){TN=loadTuneData(S.abc,S.tuneIdx,S.frets,S.reach,S.tOct);TNkey=key;VCT={};TNstrip='';
+    $('#tnTab').textContent=TN.steps?tabText(TN.steps,TN.pl,TN.chords):''}
+  return TN;
+}
+const ordLab=l=>l==='1'?'root':(/^[♭♯]5$/.test(l)?l[0]:'')+({'2':'2nd','3':'3rd','4':'4th','5':'5th','6':'6th','7':'7th','9':'9th'})[l.replace(/[♭♯]/g,'')];
+const tSpell=j=>({pc:mod(TN.steps[j].midi),L:TN.steps[j].L});
+function tRole(j){
+  const st=TN.steps[j],ch=TN.chords[j];if(!ch)return{fn:'n',text:'no chord yet'};
+  const t=chordTones(ch).find(x=>x.pc===mod(st.midi));
+  if(t)return{fn:t.fn,text:`the ${ordLab(t.lab)} of ${tChordName(ch)}`};
+  const k=nctKind(TN.steps,j);return{fn:'n',text:k==='passing'?`a passing note, outside ${tChordName(ch)}`:k==='neighbor'?`a neighbor note, outside ${tChordName(ch)}`:`not in ${tChordName(ch)}`};
+}
+function tShape(ch,pl){const k=ch.pc+ch.type;if(!VCT[k])VCT[k]=voicings(ch,S.frets,S.reach-1,false);return nearShape(VCT[k],pl)}
+function tnStripHTML(){
+  const groups=[];TN.steps.forEach((st,j)=>{let g=groups[groups.length-1];if(!g||g.occ!==st.occ)groups.push(g={occ:st.occ,bar:st.bar,js:[]});g.js.push(j)});
+  const seen={};
+  return groups.map(g=>{seen[g.bar]=(seen[g.bar]||0)+1;const chs=[];g.js.forEach(j=>{const n=tChordName(TN.chords[j]);if(n&&chs[chs.length-1]!==n)chs.push(n)});
+    return`<div class="tb"><div class="tbh"><span>Bar ${g.bar}${seen[g.bar]>1?', again':''}</span><b>${chs.join(' ')}</b></div><div class="tbn">${g.js.map(j=>
+      `<button class="nt ${tRole(j).fn}" data-st="${j}">${S.labels==='names'?nm(tSpell(j)):degLab(TN.tk,TN.steps[j].midi)}</button>`).join('')}</div></div>`}).join('');
+}
+function tnHighlight(){
+  const strip=$('#tnBars');strip.querySelectorAll('.nt.cur').forEach(b=>b.classList.remove('cur'));
+  const b=strip.querySelector(`[data-st="${S.tStep}"]`);if(!b)return;b.classList.add('cur');
+  const sr=strip.getBoundingClientRect(),br=b.getBoundingClientRect();
+  if(br.left<sr.left+24||br.right>sr.right-24)strip.scrollLeft+=br.left-sr.left-sr.width/3;
+}
+function viewTune(){
+  const T_=ensureTune();
+  $('#tnTempo').value=S.tempo;
+  $('#tnTempoOut').textContent=`${S.tempo} beats a minute`+(T_.P?` (a beat is a ${T_.P.compound?'dotted quarter':T_.P.beat===1/2?'half note':T_.P.beat===1/8?'eighth':'quarter'})`:'');
+  const pick=T_.parts.length>1?`<label class="lab" for="tnPick">Tune</label><select id="tnPick" data-tnpick>${T_.parts.map((p,i)=>`<option value="${i}"${i===T_.idx?' selected':''}>${esc(p.title)}</option>`).join('')}</select>`:'';
+  if(!T_.steps){$('#tnHead').innerHTML=pick;$('#tnBars').innerHTML='';setOut('No tune yet',esc(T_.err||''),'');return{marks:[]}}
+  const sample=S.abc===SAMPLE_ABC?' <span class="lab">Sample tune, a traditional hornpipe. Paste your own below.</span>':'';
+  $('#tnHead').innerHTML=`${pick}<div><b style="font:700 21px var(--display)">${esc(T_.title)}</b> · ${T_.keyName}${T_.P.num?' · '+T_.P.num+'/'+T_.P.den:''}${sample}</div>`+
+    `<div class="grp"><span class="lab">Octave</span><div class="seg">${[[-12,'Down from written'],[0,'As written'],[12,'Up from written']].map(([v,n])=>`<button data-toct="${v}" aria-pressed="${T_.shift===v}">${n}</button>`).join('')}</div>`+
+    `<span class="lab">${T_.auto?(T_.shift===-12?'Read an octave down, the way guitar music is written.':T_.shift===0?'Read as written; an octave down would not fit.':`Moved ${T_.shift>0?'up':'down'} ${Math.abs(T_.shift)>12?'two octaves':'an octave'} to fit the neck.`):''}</span></div>`+
+    (T_.outOfRange?`<div class="lab">${T_.outOfRange} note${T_.outOfRange>1?'s are':' is'} out of the neck's range and left off.</div>`:'');
+  const sk=[TNkey,S.labels].join();if(sk!==TNstrip){$('#tnBars').innerHTML=tnStripHTML();TNstrip=sk}
+  S.tStep=Math.max(0,Math.min(S.tStep,T_.steps.length-1));
+  const i=S.tStep,st=T_.steps[i],pl=T_.pl[i],ch=T_.chords[i],tk=T_.tk,R=tRole(i),marks=[],links=[],ghosts=[],seen=new Map();
+  T_.steps.forEach((x,j)=>{if(x.occ!==st.occ||!T_.pl[j])return;const p=T_.pl[j],kk=p.s+','+p.f;
+    if(seen.has(kk)){if(j===i)seen.get(kk).ring=true;return}
+    const m={s:p.s,f:p.f,fn:tRole(j).fn,name:nm(tSpell(j)),num:degLab(tk,x.midi),ring:j===i,dim:j!==i};seen.set(kk,m);marks.push(m)});
+  marks.forEach(m=>{if(m.ring)m.dim=false});
+  const h=S.tHarm?T_.harm[i]:null;
+  if(h&&pl){marks.push({s:h.s,f:h.f,fn:h.t.fn,name:nm(h.t),num:degLab(tk,h.m),ring:true});
+    links.push({s1:h.s,f1:h.f,s2:pl.s,f2:pl.f,cls:ivClass(st.midi-h.m),lab:ivName(h.m,h.t.L,st.midi,st.L).short})}
+  if(S.tShape&&ch&&pl){const v=tShape(ch,pl);if(v)v.fs.forEach((f,s)=>{if(f<0)return;const t=chordTones(ch).find(x=>x.pc===mod(TUNE[s]+f));ghosts.push({s,f,fn:t.fn})})}
+  const passN=T_.steps.slice(0,i).filter(x=>x.bar===st.bar&&x.occ!==st.occ).length?', second time':'';
+  const bq=st.barTime/T_.P.beat,where=T_.beatOn[i]?`beat ${Math.round(bq)+1}`:'between beats';
+  let det=`Bar ${st.bar}${passN}, ${where}. Degree ${degLab(tk,st.midi)} of ${T_.keyName}.`;
+  if(ch)det+=` Chord: <b>${tChordName(ch)}</b> (${numeral(tk,ch.pc,ch.type)}${ch.suggested?', suggested':''}).`;
+  det+=pl?` ${SN[pl.s]} string, ${pl.f?'fret '+pl.f:'open'}, index finger at fret ${pl.p}.`:' Out of the neck’s range.';
+  if(h)det+=`<br>Double stop: add <b>${nm(h.t)}</b> on the ${SN[h.s]} string, ${h.f?'fret '+h.f:'open'}, a ${ivLong(ivName(h.m,h.t.L,st.midi,st.L))} below: the ${ordLab(h.t.lab)} of ${tChordName(ch)}.`;
+  else if(S.tHarm&&T_.beatOn[i]&&pl)det+=`<br>No double stop here: ${pl.s===0?'the melody is on the lowest string':R.fn==='n'?'the note isn’t in the chord':'nothing in the chord fits under it in this position'}.`;
+  setOut(`${nm(tSpell(i))} <span style="font-size:.62em;color:var(--muted)">· ${R.text}</span>`,det,
+    `<button data-act="tnBarBack">« Bar</button><button data-act="tnBack">‹ Note</button><button class="play" data-act="tnPlay">${tnPlaying?'Stop':'Play from here'}</button><button data-act="tnFwd">Note ›</button><button data-act="tnBarFwd">Bar »</button>`);
+  return{marks,links,ghosts};
+}
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function tnSound(j,track){const st=TN.steps[j];if(!st)return;play(st.midi,0,1,track);const h=S.tHarm&&TN.harm[j];if(h)play(h.m,0.012,0.6,track)}
+function tnMove(d){if(!TN||!TN.steps)return;stopSeq();S.tStep=Math.max(0,Math.min(TN.steps.length-1,S.tStep+d));ctx();tnSound(S.tStep);draw()}
+function tnBar(d){
+  if(!TN||!TN.steps)return;stopSeq();const sts=TN.steps,occ=sts[S.tStep].occ,start=sts.findIndex(x=>x.occ===occ);let j=S.tStep;
+  if(d<0){if(S.tStep>start)j=start;else if(start>0){const po=sts[start-1].occ;j=sts.findIndex(x=>x.occ===po)}}
+  else{const k=sts.findIndex((x,n)=>n>S.tStep&&x.occ!==occ);if(k>=0)j=k}
+  S.tStep=j;ctx();tnSound(j);draw();
+}
+function tnPlayToggle(){
+  if(tnPlaying){stopSeq();draw();return}
+  if(!TN||!TN.steps||!ctx())return;stopSeq();tnPlaying=true;
+  const spw=(60/S.tempo)/TN.P.beat;let t=0;
+  for(let j=S.tStep;j<TN.steps.length;j++){const st=TN.steps[j];
+    play(st.midi,t,1,true);if(S.tHarm&&TN.harm[j])play(TN.harm[j].m,t+0.012,0.6,true);
+    timers.push(setTimeout(()=>{S.tStep=j;draw()},t*1000));t+=st.wait*spw}
+  timers.push(setTimeout(()=>{tnPlaying=false;draw()},t*1000+400));
+  draw();
+}
+
 /* ---------- drawing everything ---------- */
 function syncPressed(){
   $$('[data-set]').forEach(b=>{const key=b.dataset.set,v=b.dataset.v,cur=S[key];b.setAttribute('aria-pressed',String(String(typeof cur==='boolean'?+cur:cur)===v))});
@@ -810,15 +1205,17 @@ function syncPressed(){
   $$('[data-t]').forEach(b=>{const on=b.dataset.t===S.tab;b.setAttribute('aria-pressed',on);b.setAttribute('aria-selected',on)});
   $$('.panel').forEach(p=>p.hidden=p.dataset.p!==S.tab);
   $('#frOut').textContent=S.frets;
+  document.body.classList.toggle('keyoff',S.tab==='tune'&&!!(TN&&TN.steps));$('#keynote').hidden=!(S.tab==='tune'&&TN&&TN.steps);
   $('#legend').style.visibility=S.tab==='drill'&&!DR.done?'hidden':'visible';
 }
 function draw(){
+  if(S.tab==='tune'){ensureTune();if(TN.steps&&(S.kpc!==TN.tk.pc||S.minor!==TN.tk.minor)){S.kpc=TN.tk.pc;S.minor=TN.tk.minor;setChord(diatonic(K(),S.sev)[0]);DR.q=null}}
   save();const k=K();
   $('#tonics').innerHTML=[...Array(12).keys()].map(pc=>`<button data-k="${pc}" aria-pressed="${pc===S.kpc}">${nm(keyOf(pc,S.minor))}</button>`).join('');
   let M;
   if(S.tab==='name-it')M=viewNameIt();else if(S.tab==='chords')M=viewChords();else if(S.tab==='double-stops')M=viewDS();
-  else if(S.tab==='scales')M=viewScales();else{if(!DR.q)drNew();M=viewDrill()}
-  syncPressed();renderNeck(M);tapLine();
+  else if(S.tab==='scales')M=viewScales();else if(S.tab==='tune')M=viewTune();else{if(!DR.q)drNew();M=viewDrill()}
+  syncPressed();renderNeck(M);tapLine();if(S.tab==='tune')tnHighlight();
 }
 
 /* ---------- input ---------- */
@@ -830,12 +1227,17 @@ function onTap(s,f){
   if(S.tab==='drill'){drTap(s,f);draw();return}
   play(m);let n=spellIn(k,m),role='';
   if(S.tab==='chords'||(S.tab==='double-stops'&&S.ds==='chord')){const t=chordTones(S.ch).find(x=>x.pc===mod(m));if(t){n=t;role=`the ${t.lab} of ${chordName(S.ch)}`}else role=`not in ${chordName(S.ch)}`}
+  else if(S.tab==='tune'&&TN&&TN.steps){const ch=TN.chords[S.tStep],t=ch&&chordTones(ch).find(x=>x.pc===mod(m));if(t)n=t;else n=spellIn({pc:TN.tk.pc,L:TN.tk.L,minor:TN.tk.minor},m);
+    role=`degree ${degLab(TN.tk,m)} of ${TN.keyName}`+(ch?(t?`, the ${ordLab(t.lab)} of ${tChordName(ch)}`:`, not in ${tChordName(ch)}`):'')}
   else if(S.tab==='scales'){const sc=SCALES.find(x=>x.id===S.scale)||SCALES[0],t=scaleNotes(k,sc).find(x=>x.pc===mod(m));if(t){n=t;role=`degree ${t.lab} of the scale`}else role='not in this scale'}
   else role=`degree ${degLab(k,m)} of ${keyName(k)}`;
   tapMsg=`${nm(n)}: ${describeSpot(s,f)}, ${role}.`;tapLine();
 }
 $('#neck').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(!c)return;const[s,f]=c.dataset.c.split(',').map(Number);onTap(s,f)});
-document.addEventListener('change',e=>{if(e.target.matches('[data-ctype]')){setChord({...S.ch,type:e.target.value});draw()}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-ctype]')){setChord({...S.ch,type:e.target.value});draw()}
+  else if(e.target.matches('[data-tnpick]')){stopSeq();S.tuneIdx=+e.target.value;S.tStep=0;S.tOct=99;ensureTune();if(TN.steps){S.kpc=TN.tk.pc;S.minor=TN.tk.minor;setChord(diatonic(K(),S.sev)[0])}draw()}});
+$('#tnTempo').addEventListener('input',e=>{S.tempo=+e.target.value;$('#tnTempoOut').textContent=S.tempo+' beats a minute';save()});
+$('#tnTempo').addEventListener('change',()=>{if(tnPlaying){stopSeq()}draw()});
 $('#scPos').addEventListener('input',e=>{S.pos=+e.target.value;stopSeq();draw()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,k=K();
@@ -856,6 +1258,8 @@ document.addEventListener('click',e=>{
   else if(d.sc){S.scale=d.sc;stopSeq()}
   else if(d.dr){S.drType=d.dr;DR.q=null;stopSeq()}
   else if(d.ans!=null){drAnswer(+d.ans);return}
+  else if(d.st!=null){stopSeq();S.tStep=+d.st;ctx();tnSound(S.tStep)}
+  else if(d.toct!=null){stopSeq();S.tOct=+d.toct}
   else if(d.act)return act(d.act);
   else return;
   draw();
@@ -876,12 +1280,21 @@ function act(a){
   else if(a==='drNext'){stopSeq();drNew();draw()}
   else if(a==='drHear'){const q=DR.q;if(!q)return;if(S.drType==='iv'){play(TUNE[q.P.lo]+q.fl);play(TUNE[q.P.hi]+q.fu,0.45);play(TUNE[q.P.lo]+q.fl,1,0.8);play(TUNE[q.P.hi]+q.fu,1,0.8)}else if(S.drType==='chord')strum(q.v.fs.map((f,s)=>f<0?null:TUNE[s]+f).filter(x=>x!=null));else if(q.m)play(q.m)}
   else if(a==='drReset'){Object.assign(DR,{right:0,total:0,streak:0,miss:{}});draw()}
+  else if(a==='tnBack'||a==='tnFwd')tnMove(a==='tnFwd'?1:-1);
+  else if(a==='tnBarBack'||a==='tnBarFwd')tnBar(a==='tnBarFwd'?1:-1);
+  else if(a==='tnPlay')tnPlayToggle();
+  else if(a==='tnLoad'){stopSeq();const v=$('#tnAbc').value;if(!v.trim())return;S.abc=v;S.tuneIdx=0;S.tStep=0;S.tOct=99;ensureTune();
+    if(TN.steps){S.kpc=TN.tk.pc;S.minor=TN.tk.minor;setChord(diatonic(K(),S.sev)[0]);DR.q=null;$('#tnPaste').open=false}draw()}
+  else if(a==='tnCopy'){const txt=$('#tnTab').textContent,msg=x=>{$('#tnCopied').textContent=x};
+    const sel=()=>{const r=document.createRange();r.selectNodeContents($('#tnTab'));const w=getSelection();w.removeAllRanges();w.addRange(r);msg('Selected. Copy it with your device’s copy command.')};
+    try{navigator.clipboard.writeText(txt).then(()=>msg('Copied.'),sel)}catch(e){sel()}}
   else if(a==='fr-'||a==='fr+'){S.frets=Math.max(12,Math.min(24,S.frets+(a==='fr+'?1:-1)));S.vi=-1;S.dsSel=-1;VC.key='';draw()}
 }
 window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!==S.tab){S.tab=t;draw()}});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;
-  if(S.tab==='double-stops'&&S.ds==='scale'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){act(e.key==='ArrowRight'?'dsNext':'dsPrev');e.preventDefault()}});
-refCards();draw();
+  if(S.tab==='double-stops'&&S.ds==='scale'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){act(e.key==='ArrowRight'?'dsNext':'dsPrev');e.preventDefault()}
+  if(S.tab==='tune'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){tnMove(e.key==='ArrowRight'?1:-1);e.preventDefault()}});
+refCards();$('#tnAbc').value=S.abc;draw();
 }
 </script>
 </body>

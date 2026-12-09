@@ -4,7 +4,7 @@
 
 **Open it: [drmarsden.github.io/Tenor-Guitar-Maps](https://drmarsden.github.io/Tenor-Guitar-Maps/)**
 
-Tenor Fretboard Maps draws the neck of a four-string tenor guitar tuned C G D A and puts names on what a player's hands already know. Fret a shape on the drawn neck and the page names it: the chord, its inversion, and what it does in the chosen key. Or start from the key and see every chord shape, every double stop on a pair of strings, and every scale position laid out on the neck. A drill tab tests note names, intervals, scale degrees and chords.
+Tenor Fretboard Maps draws the neck of a four-string tenor guitar tuned C G D A and puts names on what a player's hands already know. Fret a shape on the drawn neck and the page names it: the chord, its inversion, and what it does in the chosen key. Or start from the key and see every chord shape, every double stop on a pair of strings, and every scale position laid out on the neck. Paste a tune in ABC and step through it with every note named against the chord under it, double stops under the beats, and tab to copy. A drill tab tests note names, intervals, scale degrees and chords.
 
 It is one self-contained HTML file. Nothing needs to be installed or run, and it works in any current desktop or tablet browser.
 
@@ -87,6 +87,42 @@ Twelve scales, each from the key's tonic: major, Dorian, Phrygian, Lydian, Mixol
 
 The **position** slider boxes the scale into one hand position. Open position takes the open strings and the frets up to one beyond the hand's reach. Every other position starts at a fret and runs the hand's reach plus one, for a stretch. Notes outside the box dim. **Play** plays the position, or, on the whole neck, two octaves up from the lowest tonic on the neck.
 
+## Tune
+
+Paste a tune in [ABC notation](https://abcnotation.com/), the plain-text format The Session and most folk tune collections use, and step through it note by note. A paste with several tunes, each starting with `X:`, gives a list to choose from. Pasting replaces the tune you have; one tune is kept at a time. A traditional hornpipe, *Off To California*, is loaded to start.
+
+**Octave.** Guitar-family music is written an octave above where it sounds, so the page reads a tune an octave down when the whole tune fits the neck that way. Otherwise it uses the octave that fits the most notes. The octave buttons override it.
+
+**Where each note goes.** Most notes on the tenor sit in two or three places. The page chooses a string and fret for every note, and a hand position (the fret under the index finger), by weighing the whole tune at once with a Viterbi search. It keeps the hand inside a box as wide as the reach setting, allows a one-fret stretch either way at a price, and charges for moving the hand, for crossing strings, and for one finger hopping between strings. Open strings fit any position. The result is one reasonable reading, not a rule.
+
+**Each note** is labeled with its name or its scale degree, and colored by its role in the chord under it: root, 3rd, 5th, 7th, or another chord tone. Notes outside the chord are gray, and the readout calls them passing notes or neighbor notes when they move that way. The readout also gives the bar and beat, the degree in the key, the chord with its numeral, and the string, fret and hand position. On the neck, the current note is ringed and the rest of its bar is shown faintly.
+
+**Chords** come from the chord symbols in the ABC (`"G"`, `"D7"`, `"Bm7b5"`, `"G/B"` and the rest of the 17 types). When a tune has none, the page suggests a chord for each half bar from the melody notes, choosing among the I, ii, iii, IV, V and vi chords of the key signature. It favors the home chord and the chords on the fourth and fifth, and keeps a chord when the melody allows. Suggested chords are marked as suggested.
+
+**Double stops on the beats.** For a melody note on a beat that is a chord tone, the page adds a chord tone on the next string down, inside the hand's position (a fret's stretch at most) or open. It prefers a 3rd or 6th below, then a 4th or 5th, then an octave. There is none under a note on the C string or under a note outside the chord. The double stops sound with the melody when they are turned on.
+
+**Nearest chord shape** outlines, in dashed rings, the shape of the current chord closest to where the hand is, preferring one that holds the melody note.
+
+**Moving through it.** The buttons under the neck step a note or a bar at a time; so do the arrow keys. **Play from here** plays at the chosen tempo, and tapping any note in the bars below jumps to it. The bars show every note, with its role's color underneath and the chords above, with the repeats written out.
+
+**Tab.** The same placement as tab, four bars to a line, with chord names above and the repeats written out. **Copy the tab** puts it on the clipboard.
+
+While the Tune tab is open, the key at the top follows the tune.
+
+### What the ABC reader handles
+
+The reader is the one from [Dulcimer Chord Maps](https://github.com/DrMarsden/dulcimer-maps), changed to keep each note's letter so names are spelled as the ABC spells them. It handles the parts of ABC that ordinary fiddle tunes use:
+
+- keys and modes (`K:G`, `K:Em`, `K:Ador`, `K:Dmix` and so on), and accidentals that carry through the bar;
+- note lengths, broken rhythm (`>` and `<`), triplets and other tuplets, and ties, including ties across bar lines;
+- rests;
+- repeats and first and second endings, which are written out in order;
+- pickup bars, counted from the end of the bar so the beats fall correctly;
+- chord symbols in quotes, including slash chords;
+- collections of several tunes, each starting with `X:`.
+
+Grace notes, decorations and ornaments are skipped. Where the music has a chord (`[GBd]`), the page takes its top note. Tunes written in more than one voice are not supported.
+
 ## Drill
 
 Five drills, each over a chosen stretch of the neck (open to 5, 7 or 12, or the whole neck):
@@ -109,6 +145,9 @@ Notes are synthesized as a plucked string (the Karplus–Strong method) in the b
 - **Seventeen chord types.** Elevenths, thirteenths, altered dominants and other less common chords come out as "No standard name," or under a simpler name that fits the same notes.
 - **Name it needs the root.** A shape is named only from a root among its notes. Rootless ninth shapes appear in the Chords tab, but are read as some other chord in Name it.
 - **Minor keys use the natural minor** for their chords and harmonized double stops, with the harmonic minor's V and vii° offered alongside.
+- **Tune placement is one reading.** Players finger the same passage differently, for tone or for what comes next. The page aims for few shifts, not for any one player's habits.
+- **Suggested chords are suggestions.** They are worked out from the melody notes in each half bar and use only the key signature's major and minor chords, so a minor tune's major V is never suggested. Chord symbols in the ABC override them.
+- **One tune at a time.** Pasting replaces the current tune. Keep your ABC somewhere else.
 - **The sound is synthesized.** It is close enough to check notes and shapes by ear, but it is not a recorded tenor guitar.
 - **No listening.** The page does not hear the player.
 - **Phones.** The neck needs about 900 pixels of width, so on a phone or a tablet held upright it scrolls sideways. It is designed for tablets held sideways and larger screens.
@@ -121,8 +160,9 @@ Notes are synthesized as a plucked string (the Karplus–Strong method) in the b
 - Notes are spelled from the key. Chord tones are spelled by letter from the chord's root, so a diminished seventh reads `G♯ B D F` and not `G♯ B D E♯`.
 - The shape search tries every combination of open, fretted and muted strings and filters it by the rules above. It takes about 15 milliseconds.
 - Fret spacing on the drawing mixes true equal-tempered spacing with even spacing, so high frets stay wide enough to tap.
-- Each view has its own address (`#name-it`, `#chords`, `#double-stops`, `#scales`, `#drill`).
-- The key and settings are kept in `localStorage`. Drill scores are not kept. The page works the same without storage.
+- The ABC reader, the placement search and the double-stop rule are in the same core block. Tune placement is a dynamic-programming search whose state is a note's string and the hand position. Loading a tune, placing it and finding its double stops takes a few milliseconds.
+- Each view has its own address (`#name-it`, `#chords`, `#double-stops`, `#scales`, `#tune`, `#drill`).
+- The key, the settings and the current tune's ABC are kept in `localStorage`. Drill scores are not kept. The page works the same without storage.
 
 ## License
 
