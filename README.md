@@ -4,7 +4,7 @@
 
 **Open it: [drmarsden.github.io/Tenor-Guitar-Maps](https://drmarsden.github.io/Tenor-Guitar-Maps/)**
 
-Tenor Fretboard Maps draws the neck of a four-string tenor guitar tuned C G D A and puts names on what a player's hands already know. Fret a shape on the drawn neck and the page names it: the chord, its inversion, and what it does in the chosen key. Or start from the key and see every chord shape, every double stop on a pair of strings, and every scale position laid out on the neck. Paste a tune in ABC and step through it with every note named against the chord under it, double stops under the beats, and tab to copy. A drill tab tests note names, intervals, scale degrees and chords.
+Tenor Fretboard Maps draws the neck of a four-string tenor guitar, tuned C G D A or retuned to G D A E, G D A D, D G B E or a tuning of your own, right- or left-handed, and puts names on what a player's hands already know. Fret a shape on the drawn neck and the page names it: the chord, its inversion, and what it does in the chosen key. Or start from the key and see every chord shape, every double stop on a pair of strings, and every scale position laid out on the neck. Paste a tune in ABC and step through it with every note named against the chord under it, double stops under the beats, and tab to copy. A drill tab tests note names, intervals, scale degrees and chords.
 
 It is one self-contained HTML file. Nothing needs to be installed or run, and it works in any current desktop or tablet browser.
 
@@ -20,12 +20,24 @@ The page loads two typefaces from Google Fonts. Without a network connection it 
 
 ## The instrument
 
-The neck is a tenor guitar in fifths with a low C: **C3 G3 D4 A4**, the same pitches as a viola. Every pair of neighboring strings is a fifth apart. A tenor banjo in standard C G D A tuning has the same notes in the same places; set the frets to match the neck (17 or 19 on most).
+The neck starts as a tenor guitar in fifths with a low C: **C3 G3 D4 A4**, the same pitches as a viola. A tenor banjo in standard C G D A tuning has the same notes in the same places; set the frets to match the neck (17 or 19 on most).
 
-Under **Instrument and display** a player can set:
+**Tuning**, at the top of the page, offers four presets:
+
+| Preset | Pitches | |
+|---|---|---|
+| C G D A | C3 G3 D4 A4 | standard tenor |
+| G D A E | G2 D3 A3 E4 | Irish tenor, an octave below a fiddle |
+| G D A D | G2 D3 A3 D4 | Irish bouzouki |
+| D G B E | D3 G3 B3 E4 | Chicago, a guitar's top four strings |
+
+Under **Instrument and display**, each string can be tuned up or down a half step at a time for any other four-string tuning. Everything on the page follows the tuning: the note names, chord names and shapes, double stops, scales, tune placement, drills, and the double-stop reference card. When two strings share a name, as in G D A D, the page calls them the low and high D, and writes the higher one as `d` in tight spots and in tab.
+
+Also under **Instrument and display**, a player can set:
 
 - **Frets on the neck**, from 12 to 24. It starts at 19.
-- **String order.** High A on top, as in tab, or low C on top, as the neck looks from the player's seat.
+- **Handedness.** Left-handed mirrors the neck, with the nut on the right, and mirrors the chord boxes.
+- **String order.** The highest string on top, as in tab, or the lowest on top, as the neck looks from the player's seat. A left-handed player on an instrument strung right-handed sees the highest string on top.
 - **Hand reach for shapes**, 4 or 5 frets. Chord shapes, double stops and scale positions are all limited to it.
 - **Every note name on the neck**, faintly, behind the dots.
 - **Sound** on or off.
@@ -52,7 +64,7 @@ The page names 17 chord types: major, minor, seventh, major seventh, minor seven
 
 Pick a chord from the key's chords, as triads or sevenths, or pick any root and any of the 17 types. In a minor key the major V and the diminished vii° from the harmonic minor are offered too.
 
-Every place the chord's notes fall is lit on the neck. Below, a strip of chord boxes shows every shape of the chord within the hand's reach, ordered up the neck, with the low C string on the left. Each box is labeled with its frets (`5 0 3 2`), its inversion, and any tone it leaves out. Tapping a box shows it on the neck and strums it.
+Every place the chord's notes fall is lit on the neck. Below, a strip of chord boxes shows every shape of the chord within the hand's reach, ordered up the neck, with the lowest string on the left (on the right when left-handed). Each box is labeled with its frets (`5 0 3 2`), its inversion, and any tone it leaves out. Tapping a box shows it on the neck and strums it.
 
 A shape qualifies when:
 
@@ -66,12 +78,12 @@ A shape qualifies when:
 
 ## Double stops
 
-Choose a pair of strings: C–G, G–D or D–A, or a pair a string apart, C–D or G–A. Then choose one of two views:
+Choose a pair of neighboring strings (C–G, G–D or D–A in standard tuning), or a pair a string apart (C–D or G–A). Then choose one of two views:
 
 - **Chord tones.** Every pair of the chosen chord's notes on the two strings within reach, and open strings against any note up to the seventh fret. They are grouped as thirds and tenths, sixths, fourths and fifths, octaves, and sevenths and seconds, and drawn on the neck as links colored by interval.
-- **Harmonized scale.** Each note of the key's scale on the lower string, with the note a 3rd, 4th, 5th or 6th above it on the next string up, or an octave or 10th above it a string over, wherever the two fit within reach. They run up the neck as a numbered series. **Play the run** plays them in order, and the step buttons or the arrow keys walk through them.
+- **Harmonized scale.** Each note of the key's scale on the lower string of the pair, with the note a 3rd, 4th, 5th, 6th, octave or 10th above it on the upper string, wherever the two fit within reach. They run up the neck as a numbered series. Pairs where the chosen interval never fits are greyed out, and the page moves to a pair where it does. In standard tuning, 3rds through 6ths fall on neighboring strings and octaves and 10ths a string apart; in D G B E, 6ths fit both on neighboring strings and on strings a string apart. **Play the run** plays them in order, and the step buttons or the arrow keys walk through them.
 
-A reference card spells out the rule a fifths neck runs on: on neighboring strings, the upper note's fret against the lower note's fret fixes the interval anywhere on the neck.
+A reference card spells out the rule: on strings a given distance apart, the upper note's fret against the lower note's fret fixes the interval anywhere on the neck. The card is worked out from the tuning, one row for each distance between strings. In C G D A it reads:
 
 | Upper fret vs lower | −4 | −3 | −2 | −1 | 0 | +1 | +2 | +3 | +4 | +5 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -99,7 +111,7 @@ Paste a tune in [ABC notation](https://abcnotation.com/), the plain-text format 
 
 **Chords** come from the chord symbols in the ABC (`"G"`, `"D7"`, `"Bm7b5"`, `"G/B"` and the rest of the 17 types). When a tune has none, the page suggests a chord for each half bar from the melody notes, choosing among the I, ii, iii, IV, V and vi chords of the key signature. It favors the home chord and the chords on the fourth and fifth, and keeps a chord when the melody allows. Suggested chords are marked as suggested.
 
-**Double stops on the beats.** For a melody note on a beat that is a chord tone, the page adds a chord tone on the next string down, inside the hand's position (a fret's stretch at most) or open. It prefers a 3rd or 6th below, then a 4th or 5th, then an octave. There is none under a note on the C string or under a note outside the chord. The double stops sound with the melody when they are turned on.
+**Double stops on the beats.** For a melody note on a beat that is a chord tone, the page adds a chord tone on the next string down, inside the hand's position (a fret's stretch at most) or open. It prefers a 3rd or 6th below, then a 4th or 5th, then an octave. There is none under a note on the lowest string or under a note outside the chord. The double stops sound with the melody when they are turned on.
 
 **Nearest chord shape** outlines, in dashed rings, the shape of the current chord closest to where the hand is, preferring one that holds the melody note.
 
@@ -129,7 +141,7 @@ Five drills, each over a chosen stretch of the neck (open to 5, 7 or 12, or the 
 
 - **Name the note** at a marked spot.
 - **Find the note**: tap every place a named note falls.
-- **Name the double stop**: two marked spots on neighboring strings or a string apart. Each is also played. The answer explains the shape (on neighboring strings, the upper note one fret higher is always a minor sixth).
+- **Name the double stop**: two marked spots on neighboring strings or a string apart. Each is also played. The answer explains the shape (in C G D A, on neighboring strings, the upper note one fret higher is always a minor sixth).
 - **Name the degree** of a marked note in the key.
 - **Name the chord**: a shape of one of the key's chords is shown and strummed.
 
@@ -150,19 +162,21 @@ Notes are synthesized as a plucked string (the Karplus–Strong method) in the b
 - **One tune at a time.** Pasting replaces the current tune. Keep your ABC somewhere else.
 - **The sound is synthesized.** It is close enough to check notes and shapes by ear, but it is not a recorded tenor guitar.
 - **No listening.** The page does not hear the player.
+- **Four strings.** A tuning changes the pitch of each string, not the number of strings.
 - **Phones.** The neck needs about 900 pixels of width, so on a phone or a tablet held upright it scrolls sideways. It is designed for tablets held sideways and larger screens.
 
 ## Technical notes
 
 - Everything is in a single `index.html`: inline CSS and JavaScript, with no build step and no libraries.
 - The music logic sits in its own script block, `<script id="core">`. It never touches the page, so it can be loaded and tested on its own, for instance in Node.
-- The tuning is the array `TUNE`, in MIDI note numbers (`[48, 55, 62, 69]`), at the top of that block. Changing it retunes the neck, the chord naming and the shape search. The double-stop reference card and the interval drill assume strings a fifth apart.
+- The tuning is the array `TUNE`, in MIDI note numbers (`[48, 55, 62, 69]` for C G D A), at the top of that block. It is filled in place from the settings, so every part of the page follows it. The reference card, the interval drill and the choice of string pairs for harmonized double stops are worked out from the actual distance between each pair of strings.
+- Left-handed drawing renders the neck right-handed inside a mirrored SVG group and flips each label back in place, so nothing else needs to know about it.
 - Notes are spelled from the key. Chord tones are spelled by letter from the chord's root, so a diminished seventh reads `G♯ B D F` and not `G♯ B D E♯`.
 - The shape search tries every combination of open, fretted and muted strings and filters it by the rules above. It takes about 15 milliseconds.
 - Fret spacing on the drawing mixes true equal-tempered spacing with even spacing, so high frets stay wide enough to tap.
 - The ABC reader, the placement search and the double-stop rule are in the same core block. Tune placement is a dynamic-programming search whose state is a note's string and the hand position. Loading a tune, placing it and finding its double stops takes a few milliseconds.
 - Each view has its own address (`#name-it`, `#chords`, `#double-stops`, `#scales`, `#tune`, `#drill`).
-- The key, the settings and the current tune's ABC are kept in `localStorage`. Drill scores are not kept. The page works the same without storage.
+- The key, the settings (tuning and handedness included) and the current tune's ABC are kept in `localStorage`. Drill scores are not kept. The page works the same without storage.
 
 ## License
 
